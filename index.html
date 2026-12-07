@@ -2765,10 +2765,56 @@ Import-Csv $csvPath -Encoding UTF8`,
       }, 1500);
       return;
     }
+    if (need === 3){
+      // CSV 확인 결과를 실제처럼 한 줄씩(0.5초 간격) 순차 출력합니다.
+      poshStage = 3;
+      poshOut += echoCmd(POSH_CMDS[2]) + P('True', 'g') + P('&nbsp;')
+        + P('userPrincipalName    displayName')
+        + P('-----------------    -----------');
+      renderPosh();
+      const rows = POSH_CSV.split("\n").slice(1).filter(r => r.trim());
+      let i = 0;
+      const csvTimer = setInterval(function(){
+        if (lesson !== 6 || !poshOpen){ clearInterval(csvTimer); return; }
+        if (i >= rows.length){
+          clearInterval(csvTimer);
+          poshOut += P(PPROMPT);
+          renderPosh(); advanceIf("runCmd");
+          return;
+        }
+        const parts = rows[i].split(",");
+        poshOut += P(esc(parts[0].padEnd(21,' ')) + esc(parts[1]));
+        renderPosh();
+        i++;
+      }, 500);
+      return;
+    }
+    if (need === 4){
+      // 일괄 승급 결과(OK: ...)를 한 줄씩(0.5초 간격) 순차 출력합니다.
+      poshStage = 4;
+      poshOut += echoCmd(POSH_CMDS[3]);
+      renderPosh();
+      const rows4 = POSH_CSV.split("\n").slice(1).filter(r => r.trim());
+      let j = 0;
+      const okTimer = setInterval(function(){
+        if (lesson !== 6 || !poshOpen){ clearInterval(okTimer); return; }
+        if (j >= rows4.length){
+          clearInterval(okTimer);
+          poshOut += P(PPROMPT);
+          renderPosh(); advanceIf("runCmd");
+          toast("🎉 일괄 승급 완료! 5명이 2학년으로 변경되었습니다.");
+          return;
+        }
+        const parts = rows4[j].split(",");
+        poshOut += P('OK: ' + esc(parts[0]) + ' -&gt; ' + esc(parts[1]), 'g');
+        renderPosh();
+        j++;
+      }, 500);
+      return;
+    }
     poshStage = need;
     poshOut += poshRunHtml(need);
     renderPosh(); advanceIf("runCmd");
-    if (need === 4) toast("🎉 일괄 승급 완료! 5명이 2학년으로 변경되었습니다.");
   }
   function graphLoginDone(){
     graphLoginOpen = false;
