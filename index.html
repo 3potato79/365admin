@@ -2754,11 +2754,15 @@ Import-Csv $csvPath -Encoding UTF8`,
       return;
     }
     if (need === 2){
-      // 실제처럼 Microsoft 로그인 팝업(계정 입력)을 띄웁니다.
-      poshOut += echoCmd(POSH_CMDS[1]) + P('[브라우저 로그인 창이 열렸습니다. 관리자 계정으로 로그인하세요…]', 'pdim');
-      graphLoginOpen = true; graphLoginStage = "email";
+      // 실제처럼 Microsoft 로그인 팝업(계정 입력)을 1.5초 뒤에 띄웁니다.
+      poshOut += echoCmd(POSH_CMDS[1]) + P('[브라우저 로그인 창이 열리는 중입니다…]', 'pdim');
       renderPosh();
-      toast("로그인 창에서 관리자 계정을 입력하세요. (연습 — 아무 계정이나)");
+      setTimeout(function(){
+        if (lesson !== 6 || !poshOpen) return;
+        graphLoginOpen = true; graphLoginStage = "email";
+        renderPosh();
+        toast("로그인 창에서 관리자 계정을 입력하세요. (연습 — 아무 계정이나)");
+      }, 1500);
       return;
     }
     poshStage = need;
