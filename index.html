@@ -262,6 +262,29 @@
   .popen:hover{background:#d84636}
   .pbarhint{color:#9aa0a6;font-size:11.5px}
   .pbarhint b{color:#ffd166}
+  /* 실습 06: Microsoft 로그인 팝업 (Connect-MgGraph) */
+  .msl-wrap{position:absolute;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:30}
+  .msl-win{width:360px;max-width:calc(100% - 28px);background:#fff;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;color:#1b1b1b}
+  .msl-bar{background:#f3f3f3;border-bottom:1px solid #e3e3e3;padding:8px 12px;display:flex;align-items:center;gap:6px}
+  .msl-dot{width:9px;height:9px;border-radius:50%;background:#d9d9d9;display:inline-block}
+  .msl-dot:nth-child(1){background:#ff5f57}.msl-dot:nth-child(2){background:#febc2e}.msl-dot:nth-child(3){background:#28c840}
+  .msl-barttl{margin-left:8px;font-size:11.5px;color:#666}
+  .msl-body{padding:26px 28px 30px}
+  .msl-logo{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+  .wmslogo.sm{grid-template-columns:repeat(2,9px);grid-template-rows:repeat(2,9px);gap:2px}
+  .msl-ms{font-size:15px;color:#5e5e5e;font-weight:600}
+  .msl-acct{font-size:13px;color:#1b1b1b;margin-bottom:14px;cursor:default}
+  .msl-h{font-size:22px;font-weight:600;margin:0 0 16px;color:#1b1b1b}
+  .msl-in{width:100%;border:none;border-bottom:1.5px solid #666;padding:6px 2px;font-size:15px;outline:none;background:transparent;box-sizing:border-box}
+  .msl-in:focus{border-bottom-color:#0067b8}
+  .msl-sub{font-size:13px;color:#1b1b1b;margin:10px 0 2px}
+  .msl-link{color:#0067b8;cursor:pointer}
+  .msl-note{font-size:11.5px;color:#8a6d00;background:#fff7e6;border:1px solid #f3dca0;border-radius:4px;padding:7px 9px;margin:14px 0 0}
+  .msl-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+  .msl-btn{background:#0067b8;color:#fff;border:none;border-radius:2px;padding:7px 28px;font-size:14px;cursor:pointer;min-width:108px}
+  .msl-btn:hover{background:#005da6}
+  .msl-btn.ghost{background:#eaeaea;color:#1b1b1b}
+  .msl-btn.ghost:hover{background:#dcdcdc}
   .pastehint{color:#cdd3da;font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .pastehint b{color:#9cdcfe;font-family:Consolas,monospace}
   .kbd{display:inline-block;background:#2b2b2b;border:1px solid #555;border-bottom-width:2px;border-radius:4px;padding:1px 7px;font-size:11.5px;font-weight:700;color:#ffd166;font-family:Consolas,monospace}
@@ -882,7 +905,7 @@
     {t:"① 모듈 설치 명령 복사", n:"오른쪽 <b>메모장</b>에서 <b>① Microsoft.Graph 설치</b> 명령의 <b>복사</b>를 누르세요. (실제로 클립보드에 복사됩니다)", el:"copyCmd1"},
     {t:"붙여넣기(Ctrl+V) → Y 입력", n:"터미널 프롬프트 <b>PS&nbsp;C:\\WINDOWS\\system32&gt;</b> 에서 <b>Ctrl+V</b>로 붙여넣으세요. (복사한 명령이 실제처럼 붙습니다) <br>NuGet 공급자 설치 여부를 물으면 <b>키보드로 Y</b>를 누르세요. (실제 PowerShell처럼 동작)", el:"runCmd"},
     {t:"② 연결 명령 복사", n:"메모장 <b>② Microsoft Graph 연결</b>의 <b>복사</b>를 누르세요.", el:"copyCmd2"},
-    {t:"붙여넣기(Ctrl+V) 실행 (로그인)", n:"프롬프트에서 <b>Ctrl+V</b>로 붙여넣으세요. 로그인 창이 뜨면 <b>관리자 계정</b>으로 로그인합니다. (연습에서는 자동 로그인)", el:"runCmd"},
+    {t:"붙여넣기(Ctrl+V) → 로그인", n:"프롬프트에서 <b>Ctrl+V</b>로 붙여넣으세요. <b>Microsoft 로그인 창(팝업)</b>이 뜨면 <b>관리자 계정</b>과 <b>암호</b>를 넣고 <b>로그인</b>하세요. <br>(연습 — 아무 계정·아무 글자나, 진짜 암호는 넣지 마세요)", el:"runCmd"},
     {t:"③ CSV 확인 명령 복사", n:"메모장 <b>③ CSV 경로·미리보기</b>의 <b>복사</b>를 누르세요. 바탕화면의 <b>MS365Sample(승급용).csv</b>를 읽습니다.", el:"copyCmd3"},
     {t:"붙여넣기(Ctrl+V) 실행", n:"프롬프트에서 <b>Ctrl+V</b>로 붙여넣으세요. <b>Test-Path = True</b>, 승급 대상 5명이 표로 보이면 정상입니다.", el:"runCmd"},
     {t:"④ 일괄 승급 명령 복사", n:"메모장 <b>④ 일괄 승급 실행</b>의 <b>복사</b>를 누르세요. (CSV를 돌며 이름을 한 번에 변경)", el:"copyCmd4"},
@@ -984,6 +1007,7 @@ Import-Csv $csvPath -Encoding UTF8`,
   let applyFilterRaw = "", applyFilter = "", applySel = new Set(), applyMoreOpen = false, grpMemberSearchRaw = "", grpMemberPicked = new Set();
   let settingsOpen = false, domains = [], newDomain = "", txtVal = "", domainStage = 0, hostingRecordAdded = false, hostingTabOpen = false, browserTab = "main";
   let poshOpen = false, poshStage = 0, poshCopied = 0, poshOut = "", poshAwaitY = false, psBootStage = 0, psInstallTimer = null;
+  let graphLoginOpen = false, graphLoginStage = "email", graphEmail = "";
   let odDefaultLimit = 1024, odDefaultSaved = false, odUserSel = "", odUserScope = "default", odUserLimit = 200, odEditShown = false;
   let instView = "home", instLauncherOpen = false, instDropOpen = false, instDownloaded = false;
   let instDlMB = 0, instDlDone = false, instDlTimer = null;
@@ -1101,6 +1125,7 @@ Import-Csv $csvPath -Encoding UTF8`,
     applyFilterRaw = ""; applyFilter = ""; applySel = new Set(); applyMoreOpen = false; grpMemberSearchRaw = ""; grpMemberPicked = new Set();
     settingsOpen = false; domains = []; newDomain = ""; txtVal = ""; domainStage = 0; hostingRecordAdded = false; hostingTabOpen = false; browserTab = "main";
     poshOpen = false; poshStage = 0; poshCopied = 0; poshOut = ""; poshAwaitY = false; psBootStage = 0;
+    graphLoginOpen = false; graphLoginStage = "email"; graphEmail = "";
     if (psInstallTimer){ clearInterval(psInstallTimer); psInstallTimer = null; }
     odDefaultLimit = 1024; odDefaultSaved = false; odUserSel = ""; odUserScope = "default"; odUserLimit = 200; odEditShown = false;
     instView = "home"; instLauncherOpen = false; instDropOpen = false; instDownloaded = false;
@@ -2634,7 +2659,7 @@ Import-Csv $csvPath -Encoding UTF8`,
           <button class="copybtn2" id="copyCmd${i+1}">복사</button></div>
         <pre class="cmdpre">${esc(c)}</pre>
       </div>`).join('');
-    const waitingPaste = poshOpen && !poshAwaitY && poshStage < 4;
+    const waitingPaste = poshOpen && !poshAwaitY && !graphLoginOpen && poshStage < 4;
     let termHtml = poshOut;
     if (waitingPaste && termHtml.endsWith(P(PPROMPT))){
       termHtml = termHtml.slice(0, -P(PPROMPT).length) + P(PPROMPT + '<span class="pcur"></span>');
@@ -2646,10 +2671,13 @@ Import-Csv $csvPath -Encoding UTF8`,
           <span class="pwx">—&nbsp;▢&nbsp;✕</span></div>
         <div class="pterm" id="pterm">${termHtml}</div>
         <div class="pbar">
-          ${poshAwaitY
-            ? `<button class="prun waitY" disabled>⌨ 키보드에서 <b>Y</b> 입력 대기…</button><span class="pbarhint">NuGet 공급자 설치에 동의하려면 <b>Y</b> 키를 누르세요</span>`
-            : `<span class="pastehint" id="runCmd">⌨ 프롬프트 <b>PS&nbsp;C:\\WINDOWS\\system32&gt;</b> 에서 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여넣으세요</span>`}
+          ${graphLoginOpen
+            ? `<span class="pastehint">🔐 로그인 창에서 <b>관리자 계정</b>으로 로그인하세요 (연습)</span>`
+            : poshAwaitY
+              ? `<button class="prun waitY" disabled>⌨ 키보드에서 <b>Y</b> 입력 대기…</button><span class="pbarhint">NuGet 공급자 설치에 동의하려면 <b>Y</b> 키를 누르세요</span>`
+              : `<span class="pastehint" id="runCmd">⌨ 프롬프트 <b>PS&nbsp;C:\\WINDOWS\\system32&gt;</b> 에서 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여넣으세요</span>`}
         </div>
+        ${graphLoginOpen ? graphLoginPopup() : ''}
       </div>
       <div class="pside">
         <div class="pnote">
@@ -2672,6 +2700,24 @@ Import-Csv $csvPath -Encoding UTF8`,
       t.scrollTop = t.scrollHeight;
       if (waitingPaste){ t.classList.add("focus"); t.onclick = () => { t.classList.add("focus"); const c = t.querySelector(".pcur"); if (c){ c.style.animation = "none"; void c.offsetWidth; c.style.animation = ""; } }; }
     }
+    if (graphLoginOpen){
+      const ge = $("graphEmail");
+      if (ge){ setTimeout(()=>{ try{ge.focus();}catch(e){}}, 30);
+        ge.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("graphNext") && $("graphNext").click(); } }); }
+      const gn = $("graphNext"); if (gn) gn.onclick = () => {
+        const v = $("graphEmail").value.trim();
+        if (!v){ toast("계정을 입력하세요. (연습 — 아무 계정이나)"); return; }
+        graphEmail = v; graphLoginStage = "password"; renderPosh();
+      };
+      const gp = $("graphPw");
+      if (gp){ setTimeout(()=>{ try{gp.focus();}catch(e){}}, 30);
+        gp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("graphSignin") && $("graphSignin").click(); } }); }
+      const gb = $("graphBack"); if (gb) gb.onclick = () => { graphLoginStage = "email"; renderPosh(); };
+      const gs = $("graphSignin"); if (gs) gs.onclick = () => {
+        if (!$("graphPw").value){ toast("암호를 입력하세요. (연습 — 아무 글자나)"); return; }
+        graphLoginDone();
+      };
+    }
     markTarget();
   }
 
@@ -2690,7 +2736,7 @@ Import-Csv $csvPath -Encoding UTF8`,
     else toast("CSV 내용을 클립보드에 복사했습니다.");
   }
   function poshRun(){
-    if (!poshOpen || poshAwaitY) return;
+    if (!poshOpen || poshAwaitY || graphLoginOpen) return;
     const need = poshStage + 1;
     if (need > 4){ return; }
     if (poshCopied !== need){
@@ -2707,10 +2753,50 @@ Import-Csv $csvPath -Encoding UTF8`,
       toast("키보드에서 Y 를 누르세요. (NuGet 공급자 설치 동의)");
       return;
     }
+    if (need === 2){
+      // 실제처럼 Microsoft 로그인 팝업(계정 입력)을 띄웁니다.
+      poshOut += echoCmd(POSH_CMDS[1]) + P('[브라우저 로그인 창이 열렸습니다. 관리자 계정으로 로그인하세요…]', 'pdim');
+      graphLoginOpen = true; graphLoginStage = "email";
+      renderPosh();
+      toast("로그인 창에서 관리자 계정을 입력하세요. (연습 — 아무 계정이나)");
+      return;
+    }
     poshStage = need;
     poshOut += poshRunHtml(need);
     renderPosh(); advanceIf("runCmd");
     if (need === 4) toast("🎉 일괄 승급 완료! 5명이 2학년으로 변경되었습니다.");
+  }
+  function graphLoginDone(){
+    graphLoginOpen = false;
+    poshStage = 2;
+    poshOut += P('Welcome to Microsoft Graph!', 'g') + P('&nbsp;')
+      + P('Connected via delegated access using 14d82eec-204b-4c2f-b7e8-296a70dab67e', 'pdim')
+      + P('Readme: https://aka.ms/graph/sdk/powershell', 'c')
+      + P(PPROMPT);
+    renderPosh(); advanceIf("runCmd");
+    toast("로그인 성공! Microsoft Graph에 연결되었습니다.");
+  }
+  // 작은 Microsoft 로그인 팝업 (계정 → 암호, 실제처럼)
+  function graphLoginPopup(){
+    const body = graphLoginStage === "password"
+      ? `<div class="msl-acct">◀ ${esc(graphEmail || "someone@example.com")}</div>
+         <div class="msl-h">암호 입력</div>
+         <input class="msl-in" id="graphPw" type="password" placeholder="암호" autocomplete="off">
+         <div class="msl-sub"><span class="msl-link">암호를 잊어버렸나요?</span></div>
+         <div class="msl-note">※ 연습용 — <b>진짜 암호는 넣지 마세요.</b> 아무 글자나 괜찮습니다.</div>
+         <div class="msl-btns"><button class="msl-btn ghost" id="graphBack">뒤로</button><button class="msl-btn" id="graphSignin">로그인</button></div>`
+      : `<div class="msl-h">로그인</div>
+         <input class="msl-in" id="graphEmail" placeholder="전자 메일, 전화 또는 Skype" value="${esc(graphEmail)}" autocomplete="off" spellcheck="false">
+         <div class="msl-sub">계정이 없으신가요? <span class="msl-link">계정을 만드세요!</span></div>
+         <div class="msl-note">※ 연습용 — 아무 계정이나 입력하면 됩니다. (예: admin@dibeot.ms.kr)</div>
+         <div class="msl-btns"><button class="msl-btn" id="graphNext">다음</button></div>`;
+    return `<div class="msl-wrap"><div class="msl-win">
+      <div class="msl-bar"><span class="msl-dot"></span><span class="msl-dot"></span><span class="msl-dot"></span><span class="msl-barttl">로그인 · Microsoft (연습)</span></div>
+      <div class="msl-body">
+        <div class="msl-logo"><span class="wmslogo sm"><i></i><i></i><i></i><i></i></span><span class="msl-ms">Microsoft</span></div>
+        ${body}
+      </div>
+    </div></div>`;
   }
   function poshAnswerY(){
     if (!poshAwaitY) return;
@@ -2772,7 +2858,7 @@ Import-Csv $csvPath -Encoding UTF8`,
   document.addEventListener("keydown", e => {
     if (lesson !== 6) return;
     if (poshAwaitY && (e.key === "y" || e.key === "Y")){ e.preventDefault(); poshAnswerY(); return; }
-    if (poshOpen && !poshAwaitY && (e.ctrlKey || e.metaKey) && (e.key === "v" || e.key === "V")){
+    if (poshOpen && !poshAwaitY && !graphLoginOpen && (e.ctrlKey || e.metaKey) && (e.key === "v" || e.key === "V")){
       e.preventDefault(); poshRun();
     }
   });
