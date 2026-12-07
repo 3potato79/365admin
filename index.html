@@ -1006,7 +1006,7 @@ Import-Csv $csvPath -Encoding UTF8`,
   let teamsOpen = false, teamGroups = [], teamTab = "m365", grpName = "", grpDesc = "", grpRole = false;
   let applyFilterRaw = "", applyFilter = "", applySel = new Set(), applyMoreOpen = false, grpMemberSearchRaw = "", grpMemberPicked = new Set();
   let settingsOpen = false, domains = [], newDomain = "", txtVal = "", domainStage = 0, hostingRecordAdded = false, hostingTabOpen = false, browserTab = "main";
-  let poshOpen = false, poshStage = 0, poshCopied = 0, poshOut = "", poshAwaitY = false, psBootStage = 0, psInstallTimer = null;
+  let poshOpen = false, poshStage = 0, poshCopied = 0, poshOut = "", poshAwaitY = false, psBootStage = 0, psInstallTimer = null, poshPasted = false;
   let graphLoginOpen = false, graphLoginStage = "email", graphEmail = "";
   let odDefaultLimit = 1024, odDefaultSaved = false, odUserSel = "", odUserScope = "default", odUserLimit = 200, odEditShown = false;
   let instView = "home", instLauncherOpen = false, instDropOpen = false, instDownloaded = false;
@@ -1124,7 +1124,7 @@ Import-Csv $csvPath -Encoding UTF8`,
     teamsOpen = false; teamGroups = []; teamTab = "m365"; grpName = ""; grpDesc = ""; grpRole = false;
     applyFilterRaw = ""; applyFilter = ""; applySel = new Set(); applyMoreOpen = false; grpMemberSearchRaw = ""; grpMemberPicked = new Set();
     settingsOpen = false; domains = []; newDomain = ""; txtVal = ""; domainStage = 0; hostingRecordAdded = false; hostingTabOpen = false; browserTab = "main";
-    poshOpen = false; poshStage = 0; poshCopied = 0; poshOut = ""; poshAwaitY = false; psBootStage = 0;
+    poshOpen = false; poshStage = 0; poshCopied = 0; poshOut = ""; poshAwaitY = false; psBootStage = 0; poshPasted = false;
     graphLoginOpen = false; graphLoginStage = "email"; graphEmail = "";
     if (psInstallTimer){ clearInterval(psInstallTimer); psInstallTimer = null; }
     odDefaultLimit = 1024; odDefaultSaved = false; odUserSel = ""; odUserScope = "default"; odUserLimit = 200; odEditShown = false;
@@ -2662,7 +2662,13 @@ Import-Csv $csvPath -Encoding UTF8`,
     const waitingPaste = poshOpen && !poshAwaitY && !graphLoginOpen && poshStage < 4;
     let termHtml = poshOut;
     if (waitingPaste && termHtml.endsWith(P(PPROMPT))){
-      termHtml = termHtml.slice(0, -P(PPROMPT).length) + P(PPROMPT + '<span class="pcur"></span>');
+      if (poshPasted){
+        const lines = (POSH_CMDS[poshStage] || '').split("\n");
+        const pasted = lines.map((l,i)=> P((i===0 ? PPROMPT : '&gt;&gt; ') + esc(l) + (i === lines.length-1 ? '<span class="pcur"></span>' : ''))).join('');
+        termHtml = termHtml.slice(0, -P(PPROMPT).length) + pasted;
+      } else {
+        termHtml = termHtml.slice(0, -P(PPROMPT).length) + P(PPROMPT + '<span class="pcur"></span>');
+      }
     }
     PV().innerHTML = `<div class="pdesk">
       <div class="pwin">
@@ -2675,7 +2681,9 @@ Import-Csv $csvPath -Encoding UTF8`,
             ? `<span class="pastehint">🔐 로그인 창에서 <b>관리자 계정</b>으로 로그인하세요 (연습)</span>`
             : poshAwaitY
               ? `<button class="prun waitY" disabled>⌨ 키보드에서 <b>Y</b> 입력 대기…</button><span class="pbarhint">NuGet 공급자 설치에 동의하려면 <b>Y</b> 키를 누르세요</span>`
-              : `<span class="pastehint" id="runCmd">⌨ 프롬프트 <b>PS&nbsp;C:\\WINDOWS\\system32&gt;</b> 에서 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여넣으세요</span>`}
+              : poshPasted
+                ? `<span class="pastehint" id="runCmd">⌨ 명령이 붙여넣어졌습니다. <span class="kbd">Enter</span> 를 눌러 실행하세요</span>`
+                : `<span class="pastehint" id="runCmd">⌨ 프롬프트 <b>PS&nbsp;C:\\WINDOWS\\system32&gt;</b> 에서 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여넣고 <span class="kbd">Enter</span> 로 실행하세요</span>`}
         </div>
         ${graphLoginOpen ? graphLoginPopup() : ''}
       </div>
@@ -2692,7 +2700,7 @@ Import-Csv $csvPath -Encoding UTF8`,
       </div>
     </div>`;
     const op = $("openPosh"); if (op) op.onclick = () => poshOpenWin();
-    const rc = $("runCmd"); if (rc) rc.onclick = () => poshRun();
+    // 실행은 키보드(Ctrl+V 붙여넣기 → Enter)로만 합니다. (클릭으로 바로 실행하지 않음)
     POSH_CMDS.forEach((c,i)=>{ const b = $("copyCmd"+(i+1)); if (b) b.onclick = () => poshCopy(i+1, c, b); });
     const cc = $("copyCsv"); if (cc) cc.onclick = () => poshCopy(0, POSH_CSV, cc);
     const t = $("pterm");
@@ -2735,8 +2743,22 @@ Import-Csv $csvPath -Encoding UTF8`,
     if (n >= 1){ poshCopied = n; advanceIf("copyCmd"+n); toast("복사됨! 이제 터미널 프롬프트에서 Ctrl+V 로 붙여넣으세요."); }
     else toast("CSV 내용을 클립보드에 복사했습니다.");
   }
+  // Ctrl+V: 명령을 붙여넣기만 함(실행하지 않음). 실행은 Enter 로.
+  function poshPaste(){
+    if (!poshOpen || poshAwaitY || graphLoginOpen || poshPasted) return;
+    const need = poshStage + 1;
+    if (need > 4) return;
+    if (poshCopied !== need){
+      toast(`먼저 메모장에서 ${CMD_NUM[need-1]} 명령의 '복사'를 누르세요.`);
+      return;
+    }
+    poshPasted = true;
+    renderPosh();
+    toast("명령을 붙여넣었습니다. Enter 를 눌러 실행하세요.");
+  }
   function poshRun(){
     if (!poshOpen || poshAwaitY || graphLoginOpen) return;
+    poshPasted = false;
     const need = poshStage + 1;
     if (need > 4){ return; }
     if (poshCopied !== need){
@@ -2909,6 +2931,10 @@ Import-Csv $csvPath -Encoding UTF8`,
     if (lesson !== 6) return;
     if (poshAwaitY && (e.key === "y" || e.key === "Y")){ e.preventDefault(); poshAnswerY(); return; }
     if (poshOpen && !poshAwaitY && !graphLoginOpen && (e.ctrlKey || e.metaKey) && (e.key === "v" || e.key === "V")){
+      e.preventDefault(); poshPaste(); return;
+    }
+    // 붙여넣은 뒤 Enter 를 눌러야 실제로 실행됩니다.
+    if (poshOpen && !poshAwaitY && !graphLoginOpen && poshPasted && e.key === "Enter"){
       e.preventDefault(); poshRun();
     }
   });
